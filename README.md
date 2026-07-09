@@ -1,100 +1,378 @@
-# FlagDeck
+# 🚀 FlagDeck
 
-A feature flag & gradual rollout console for developers. Toggle flags per
-environment, target specific users, roll changes out gradually by percentage,
-and see every change in an audit log — all backed by a local SQLite database.
-No external services, no API keys.
+> **Production-ready Feature Flag Management Platform inspired by LaunchDarkly**
 
-## Stack
+FlagDeck is a full-stack SaaS application that enables development teams to safely release features using **feature flags**, **gradual rollouts**, **targeting rules**, **role-based access control**, and **deterministic user bucketing**.
 
-- **Next.js 14** (App Router) + TypeScript
-- **Tailwind CSS** — dark-mode-first, Vercel/Linear-inspired UI
-- **Prisma + SQLite** — local file database, zero config
-- **Vitest** — unit tests for the flag evaluation engine
+Built with **Next.js 14**, **TypeScript**, **Prisma ORM**, **Neon PostgreSQL**, and deployed on **Vercel**.
 
-## Getting started
+---
+
+## 🌐 Live Demo
+
+LINK: https://flagdeck.vercel.app/
+
+---
+
+## 📂 GitHub Repository
+
+🔗 https://github.com/akshohini/flagdeck
+
+---
+
+# ✨ Why FlagDeck?
+
+Modern software companies rarely release features to every user at once.
+
+Instead, they gradually roll out new functionality to selected users, regions, or customer plans while monitoring system stability.
+
+FlagDeck simulates a production-grade Feature Flag Management Platform where developers can:
+
+- Safely release new features
+- Control rollouts by percentage
+- Target specific users
+- Manage multiple environments
+- Audit every change
+- Simulate SDK evaluations
+
+This project demonstrates many of the patterns used by platforms such as **LaunchDarkly**, **ConfigCat**, and **Unleash**.
+
+---
+
+# 🚀 Features
+
+## Feature Management
+
+- Create Feature Flags
+- Edit Feature Flags
+- Archive Flags
+- Environment-specific states
+- Staging & Production isolation
+
+---
+
+## Progressive Rollouts
+
+- 0–100% rollout slider
+- Deterministic user bucketing
+- Same user always receives the same result
+- Safe incremental deployments
+
+---
+
+## Targeting Rules
+
+Enable flags for specific users based on:
+
+- Email
+- Region
+- User ID
+- Subscription Plan
+- Custom Attributes
+
+Supported operators
+
+- equals
+- contains
+- ends_with
+- in
+
+---
+
+## Role Based Access Control (RBAC)
+
+Three permission levels
+
+| Role | Permissions |
+|-------|-------------|
+| Admin | Full access |
+| Editor | Cannot modify Production |
+| Viewer | Read-only |
+
+Permissions are enforced **server-side**, not only through the UI.
+
+---
+
+## Environment Management
+
+Every feature maintains completely independent configurations for
+
+- Staging
+- Production
+
+Each environment stores
+
+- Enabled / Disabled
+- Rollout %
+- Targeting Rules
+
+---
+
+## Audit Logging
+
+Every action is permanently recorded.
+
+Examples
+
+- Flag Created
+- Rollout Updated
+- Rule Added
+- Rule Removed
+- Flag Archived
+- Environment Changed
+
+Each log stores
+
+- Actor
+- Timestamp
+- Action
+- Metadata
+
+---
+
+## Live Simulator
+
+The simulator allows testing feature evaluation exactly like a production SDK.
+
+Enter
+
+- User ID
+- Email
+- Region
+- Subscription Plan
+
+The simulator immediately displays
+
+- Enabled
+- Disabled
+- Rule Matched
+- Rollout Bucket
+- Final Evaluation
+
+---
+
+# 🏗 System Architecture
+
+```
+                     Browser
+                        │
+                        ▼
+               Next.js 14 Frontend
+                        │
+                        ▼
+                 API Routes (REST)
+                        │
+                        ▼
+                  Prisma ORM
+                        │
+                        ▼
+              Neon PostgreSQL Database
+```
+
+---
+
+# ⚙ Tech Stack
+
+## Frontend
+
+- Next.js 14 (App Router)
+- React
+- TypeScript
+- Tailwind CSS
+
+---
+
+## Backend
+
+- Next.js API Routes
+- Prisma ORM
+
+---
+
+## Database
+
+- Neon PostgreSQL
+
+---
+
+## Deployment
+
+- Vercel
+
+---
+
+## Testing
+
+- Vitest
+
+---
+
+# 🧠 How Flag Evaluation Works
+
+The evaluation engine is implemented as a **pure deterministic algorithm**.
+
+Evaluation order:
+
+1. If the flag is disabled → return **false**
+2. Check targeting rules
+3. If a rule matches → return **true**
+4. Otherwise compute deterministic bucket
+5. Compare bucket with rollout percentage
+6. Return final decision
+
+The same logic powers both
+
+- API SDK
+- Simulator
+
+ensuring identical results.
+
+---
+
+# 📂 Project Structure
+
+```
+src
+│
+├── app
+│   ├── api
+│   ├── dashboard
+│   ├── flags
+│   ├── simulator
+│   └── page.tsx
+│
+├── components
+│   ├── Sidebar
+│   ├── TopBar
+│   ├── FlagRow
+│   ├── AuditFeed
+│   └── UI Components
+│
+├── lib
+│   ├── auth
+│   ├── evaluate
+│   ├── db
+│   ├── project
+│   └── types
+│
+prisma
+├── schema.prisma
+└── seed.ts
+```
+
+---
+
+# 🚀 Running Locally
+
+Clone the repository
+
+```bash
+git clone https://github.com/akshohini/flagdeck.git
+```
+
+Move into project
+
+```bash
+cd flagdeck
+```
+
+Install dependencies
 
 ```bash
 npm install
-npm run db:push     # creates prisma/dev.db and applies the schema
-npm run db:seed     # seeds a demo project with 5 flags, rules, and history
+```
+
+Configure environment variables
+
+```
+DATABASE_URL=YOUR_NEON_DATABASE_URL
+```
+
+Push schema
+
+```bash
+npx prisma db push
+```
+
+Seed demo data
+
+```bash
+npm run db:seed
+```
+
+Run development server
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. The landing page links to `/dashboard` and
-`/simulator`.
-
-> **First run without seeding:** if you skip `db:seed`, the app still works —
-> it lazily creates an empty "Mobile App" project with Staging and Production
-> environments the first time any page loads. Seeding just gives you a
-> populated demo to explore immediately.
-
-## What to try
-
-- **Dashboard** (`/dashboard`) — toggle a flag and watch the audit log update
-  instantly. Switch the environment pill (Staging/Production) in the top bar
-  to see per-environment state.
-- **Flag detail** (`/flags/[id]`) — drag the rollout slider, add a targeting
-  rule (e.g. `region equals Europe`), and watch the per-flag history grow.
-- **Simulator** (`/simulator`) — plug in a mock user (or pick a preset) and
-  see, live, which flags resolve `true`/`false` and exactly why (rule match,
-  in-rollout, out-of-rollout, or disabled).
-- **Role picker** (top bar) — switch between **Admin**, **Editor**, and
-  **Viewer**. Viewers are read-only everywhere; Editors can't touch
-  Production; only Admins can archive a flag or edit Production. This is
-  enforced in the API routes, not just the UI, so trying to toggle a
-  Production flag as an Editor is rejected server-side.
-
-## How flag evaluation works
-
-The core logic lives in `src/lib/evaluate.ts` — pure, dependency-free
-functions with no I/O, so they're fully unit tested (`npm run test`):
-
-1. If the flag is disabled in the environment → always `false`.
-2. If any targeting rule matches the user → `true` (rules force it on).
-3. Otherwise, a deterministic hash of `flagKey + user identifier` places the
-   user in a 0–99 bucket; if that bucket is below the rollout percentage →
-   `true`. Same user, same flag, same result every time — no randomness, no
-   server-side session state.
-
-The `/api/evaluate` route (the mock SDK endpoint) and the `/simulator` page
-both call this exact same function, so what you see in the simulator is
-precisely what a real client SDK would resolve.
-
-## Project structure
+Visit
 
 ```
-prisma/schema.prisma        Project / Environment / FeatureFlag /
-                             FlagEnvironmentState / TargetingRule / AuditLog
-prisma/seed.ts               Demo data
-src/lib/evaluate.ts          Flag evaluation engine (pure, unit tested)
-src/lib/evaluate.test.ts     Unit tests
-src/lib/db.ts                Prisma client singleton
-src/lib/project.ts           Default-project bootstrap
-src/lib/auth.ts              Mocked role-based access (cookie-backed)
-src/lib/types.ts             Shared types + canEdit() permission rule
-src/app/page.tsx             Landing page
-src/app/dashboard/page.tsx   Main console: stats, flag list, audit feed
-src/app/flags/[id]/page.tsx  Flag detail: rollout slider, rules, history
-src/app/simulator/page.tsx   Live SDK sandbox
-src/app/api/flags/*          Flag CRUD + toggle/rollout/rule mutations
-src/app/api/evaluate/route.ts  Mock SDK evaluate endpoint
-src/app/api/audit/route.ts   Recent activity feed
+http://localhost:3000
 ```
 
-## Verification run in development
+---
 
-- `npm run lint` — no errors
-- `npx tsc --noEmit` — no errors
-- `npm run test` — 11/11 passing (bucket determinism, rule matching for
-  `equals`/`contains`/`ends_with`/`in`, disabled-flag precedence, rollout
-  edge cases at 0% and 100%)
+# 🧪 Testing
 
-## Notes
+Run
 
-- `npm install` runs `prisma generate` automatically via `postinstall`. This
-  needs to download a small query-engine binary from Prisma's CDN the first
-  time — make sure you have a normal internet connection when you install.
-- The SQLite file (`prisma/dev.db`) is created next to the schema and is
-  gitignored. Delete it and re-run `npm run db:push && npm run db:seed` any
-  time you want a clean slate.
+```bash
+npm run test
+```
+
+Current coverage includes
+
+- Rule Matching
+- Rollout Logic
+- Deterministic Bucketing
+- Disabled Flag Priority
+- Edge Cases
+- Bucket Consistency
+
+---
+
+# ✅ Verification
+
+- ✔ TypeScript
+- ✔ Prisma ORM
+- ✔ Responsive UI
+- ✔ PostgreSQL
+- ✔ Vercel Deployment
+- ✔ Feature Evaluation Engine
+- ✔ Role Based Access
+- ✔ API Routes
+- ✔ Audit Logging
+
+---
+
+# 📈 Future Improvements
+
+- Team Workspaces
+- Organizations
+- API Tokens
+- Client SDK
+- Webhooks
+- Analytics Dashboard
+- A/B Testing
+- Percentage Experimentation
+- Multi Project Support
+- Feature Dependencies
+
+---
+
+# 👨‍💻 Author
+
+**Akshohini Goud**
+
+GitHub
+
+https://github.com/akshohini
+
+
+---
+
+# ⭐ If you found this project interesting
+
+Give it a ⭐ on GitHub.
